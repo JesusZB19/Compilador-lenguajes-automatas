@@ -1,0 +1,35 @@
+package com.proyecto.compilador;
+
+import java_cup.runtime.*;
+
+/* -------------------------------------------------------------
+ * DECLARACIÓN DE TERMINALES (TOKENS)
+ * Generan las constantes en sym.java para lexer.flex
+ * ------------------------------------------------------------- */
+
+// Palabras reservadas
+terminal FUNCION, RETORNAR, SI, SINO, MIENTRAS, IMPRIMIR;
+terminal TIPO_ENTERO, TIPO_DECIMAL, TIPO_VACIO;
+
+// Operadores y delimitadores
+terminal IGUALDAD, DIFERENTE, MAS, MENOS, DIVISION, MULTIPLICACION;
+terminal ASIGNACION, MENOR, MAYOR;
+terminal PAR_IZQ, PAR_DER, LLAVE_IZQ, LLAVE_DER, PUNTO_COMA, COMA;
+
+// Literales e Identificadores (con tipo de dato asociado para el Parser)
+terminal Integer LITERAL_ENTERO;
+terminal Double LITERAL_DECIMAL;
+terminal String IDENTIFICADOR;
+
+/* -------------------------------------------------------------
+ * DECLARACIÓN DE NO TERMINALES
+ * ------------------------------------------------------------- */
+non terminal inicio;
+
+/* -------------------------------------------------------------
+ * GRAMÁTICA PROVISIONAL
+ * minima para generar Parser.java y sym.java
+ * ------------------------------------------------------------- */
+start with inicio;
+
+inicio ::= ;

@@ -1,0 +1,8 @@
+// Archivo de prueba
+funcion entero sumar(entero a, entero b) {
+    retornar a + b;
+}
+
+si (x == 10.5) {
+    imprimir(x);
+}

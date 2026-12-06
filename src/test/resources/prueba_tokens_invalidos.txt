@@ -1,0 +1,14 @@
+// Palabras reservadas
+funcion retornar si sino mientras imprimir entero decimal vacio
+
+// Identificadores y literales válidos
+principal _temporal variable2 resultado_total 0 42 007 0.5 3.14
+
+// Operadores y signos válidos
+== != + - / * = < > ( ) { } ; ,
+
+// Espacios y comentarios válidos
+/* Este comentario no genera tokens. */
+
+// Caracteres inválidos: se esperan cuatro errores léxicos.
+@ # ? &

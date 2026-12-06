@@ -1,0 +1,39 @@
+# Build de Maven: todo lo generado se reconstruye con `mvn clean compile`
+target/
+*.class
+
+# Archivos generados por JFlex y CUP si se generan fuera de target/
+Lexer.java
+Parser.java
+sym.java
+
+# Classpath generado por dependency:build-classpath
+cp.txt
+.classpath
+
+# Material de referencia offline
+downloaded-lib/
+
+# Interfaz de prueba independiente del build
+gui/
+
+# Instrucciones locales
+AGENTS.md
+help/
+
+# Logs
+*.log
+
+# IDEs y editores
+.settings/
+.project
+.factorypath
+.vscode/
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
