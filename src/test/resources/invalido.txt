@@ -1,0 +1,15 @@
+// Caso inválido representativo: la gramática rechaza estas construcciones.
+// El parser se detiene en el primer error sintáctico (el de la línea 5).
+// Los errores léxicos (caracteres como @ o #) también se rechazan, pero se
+// informan en una etapa previa.
+
+funcion entero malo() {
+    retornar 1 + ;           // falta el operando después de '+'
+}
+
+funcion vacio principal() {
+    vacio x;                 // 'vacio' no es tipo de variable
+    imprimir(1)              // falta ';'
+    si (1 < 2) {}            // 'si' aún no está en la gramática
+    mientras (1 < 2) {}      // 'mientras' aún no está en la gramática
+}

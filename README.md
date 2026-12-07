@@ -1,9 +1,9 @@
 # Compilador de lenguaje básico en español
 
 Proyecto académico para analizar archivos escritos en un lenguaje imperativo
-básico en español, inspirado en Java y sin objetos. Por ahora valida el análisis
-léxico y una gramática inicial de funciones; todavía no admite sentencias ni
-ejecuta programas.
+básico en español, inspirado en Java y sin objetos. Valida el análisis léxico y
+sintáctico de funciones, variables, retornos y expresiones; todavía no ejecuta
+programas ni genera código.
 
 ## Requisitos
 
@@ -28,7 +28,7 @@ Indica la ruta del archivo fuente. La opción `--tabla` es opcional y muestra
 además los tokens reconocidos:
 
 ```bash
-java -jar target/compilador-1.0.jar src/test/resources/prueba_sintaxis_valida.txt
+java -jar target/compilador-1.0.jar src/test/resources/valido.txt
 ```
 
 Si la sintaxis es válida, el programa termina con código `0` e imprime:
@@ -40,43 +40,72 @@ El archivo es sintácticamente válido.
 Para ver también la tabla de tokens:
 
 ```bash
-java -jar target/compilador-1.0.jar src/test/resources/prueba_sintaxis_valida.txt --tabla
+java -jar target/compilador-1.0.jar src/test/resources/valido.txt --tabla
 ```
 
 También puedes ejecutarlo con Maven:
 
 ```bash
-mvn compile exec:java -Dexec.args="src/test/resources/prueba_sintaxis_valida.txt --tabla"
+mvn compile exec:java -Dexec.args="src/test/resources/valido.txt --tabla"
 ```
 
 ## Alcance actual de la sintaxis
 
-La gramática acepta una o más funciones con bloque vacío:
+La gramática acepta una o más funciones. El cuerpo de cada función es un bloque
+que puede estar vacío o contener sentencias `retornar`, declaraciones,
+asignaciones e impresiones:
 
 ```text
-funcion vacio principal() {}
-funcion entero sumar() {}
+funcion vacio principal() {
+    entero a;
+    entero b = 2;
+    a = b + 3;
+    imprimir(a);
+}
+
+funcion entero suma() {
+    retornar 1 + 2 * 3;
+}
+
+funcion decimal promedio() {
+    retornar (10 + 20) / 2;
+}
 ```
 
-Las sentencias, los parámetros y las expresiones todavía no están
-implementados; un archivo que los use se reporta como error de sintaxis.
+En las expresiones se admite aritmética (`+`, `-`, `*`, `/`), comparaciones
+(`==`, `!=`, `<`, `>`) y paréntesis, con la precedencia habitual de Java.
+
+Las variables se declaran con `entero` o `decimal`; `vacio` solo se usa como
+tipo de retorno de una función. Los parámetros, `si` y `mientras` todavía no
+están implementados; un archivo que los use se reporta como error de sintaxis.
+
+## Archivos de prueba
+
+En `src/test/resources/` hay dos casos listos para ejecutar:
+
+| Archivo | Contenido | Resultado esperado |
+|---------|-----------|--------------------|
+| `valido.txt` | todas las construcciones válidas: funciones, tipos de retorno, variables, asignaciones, impresiones, expresiones y comparaciones | `0` |
+| `invalido.txt` | errores de sintaxis: expresión incompleta, `vacio` como tipo, `imprimir` sin `;`, `si`/`mientras` aún no soportados | `3` |
 
 ## Probar errores de sintaxis
 
 ```bash
-java -jar target/compilador-1.0.jar src/test/resources/prueba_sintaxis_invalida.txt
+java -jar target/compilador-1.0.jar src/test/resources/invalido.txt
 ```
 
 Los errores se muestran con la línea y la columna del token problemático, y el
-programa termina con código `3`.
+programa termina con código `3`. El parser se detiene en el primer error
+sintáctico.
 
 ## Probar errores léxicos
 
-Este archivo contiene ejemplos de tokens válidos y cuatro caracteres no
-reconocidos:
+Cualquier carácter fuera del lenguaje, como `@` o `#`, se informa en la etapa
+léxica. Puedes probarlo creando un archivo con uno de ellos y ejecutando el
+programa con `--tabla`:
 
 ```bash
-java -jar target/compilador-1.0.jar src/test/resources/prueba_tokens_invalidos.txt --tabla
+java -jar target/compilador-1.0.jar mi_archivo.txt --tabla
 ```
 
 Los errores se muestran en la salida de error. El programa no continúa con el

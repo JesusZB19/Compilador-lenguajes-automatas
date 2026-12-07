@@ -69,14 +69,19 @@ terminal String IDENTIFICADOR;
 /* -------------------------------------------------------------
  * DECLARACIÓN DE NO TERMINALES
  * ------------------------------------------------------------- */
-non terminal inicio, lista_funciones, funcion, tipo;
+non terminal inicio, lista_funciones, funcion, tipo, tipo_dato;
+non terminal bloque, lista_sentencias, sentencia, retorno, declaracion, asignacion;
+non terminal impresion;
+non terminal expresion, comparacion, aritmetica, termino, factor, primario;
 
 /* -------------------------------------------------------------
- * GRAMÁTICA MÍNIMA
- * Acepta una o más funciones con bloque vacío, por ejemplo:
+ * GRAMÁTICA INICIAL
+ * Acepta una o más funciones con un bloque de sentencias. Por
+ * ahora las sentencias son retorno, declaración, asignación e
+ * impresión:
  *   funcion vacio principal() {}
- *   funcion entero sumar() {}
- * Las sentencias se agregarán en pasos posteriores.
+ *   funcion entero sumar() { entero a = 1; a = a + 2; imprimir(a); retornar a; }
+ * Las demás sentencias se agregarán en pasos posteriores.
  * ------------------------------------------------------------- */
 start with inicio;
 
@@ -86,9 +91,80 @@ lista_funciones ::= funcion
                   | lista_funciones funcion
                   ;
 
-funcion ::= FUNCION tipo IDENTIFICADOR PAR_IZQ PAR_DER LLAVE_IZQ LLAVE_DER ;
+funcion ::= FUNCION tipo IDENTIFICADOR PAR_IZQ PAR_DER bloque ;
 
 tipo ::= TIPO_ENTERO
        | TIPO_DECIMAL
        | TIPO_VACIO
        ;
+
+/* Tipo de una variable o parámetro: "vacio" no puede usarse aquí. */
+tipo_dato ::= TIPO_ENTERO
+            | TIPO_DECIMAL
+            ;
+
+/* -------------------------------------------------------------
+ * BLOQUE Y SENTENCIAS
+ * lista_sentencias puede ser vacía, por eso un bloque vacío {} es
+ * válido. Se admiten retorno, declaración y asignación.
+ * ------------------------------------------------------------- */
+bloque ::= LLAVE_IZQ lista_sentencias LLAVE_DER ;
+
+lista_sentencias ::= /* vacío */
+                   | lista_sentencias sentencia
+                   ;
+
+sentencia ::= retorno
+            | declaracion
+            | asignacion
+            | impresion
+            ;
+
+retorno ::= RETORNAR PUNTO_COMA
+          | RETORNAR expresion PUNTO_COMA
+          ;
+
+/* Declaración con inicialización opcional: entero a;  decimal b = 1.5; */
+declaracion ::= tipo_dato IDENTIFICADOR PUNTO_COMA
+              | tipo_dato IDENTIFICADOR ASIGNACION expresion PUNTO_COMA
+              ;
+
+/* Asignación a una variable ya declarada (la existencia es semántica). */
+asignacion ::= IDENTIFICADOR ASIGNACION expresion PUNTO_COMA ;
+
+/* Impresión por consola: imprimir(expresion); */
+impresion ::= IMPRIMIR PAR_IZQ expresion PAR_DER PUNTO_COMA ;
+
+/* -------------------------------------------------------------
+ * EXPRESIONES
+ * Precedencia de Java: * y / antes que + y -; las comparaciones
+ * van por debajo de la aritmética y no se encadenan.
+ * ------------------------------------------------------------- */
+expresion ::= comparacion ;
+
+comparacion ::= aritmetica
+              | aritmetica IGUALDAD aritmetica
+              | aritmetica DIFERENTE aritmetica
+              | aritmetica MENOR aritmetica
+              | aritmetica MAYOR aritmetica
+              ;
+
+aritmetica ::= termino
+             | aritmetica MAS termino
+             | aritmetica MENOS termino
+             ;
+
+termino ::= factor
+          | termino MULTIPLICACION factor
+          | termino DIVISION factor
+          ;
+
+factor ::= primario
+         | MENOS primario
+         ;
+
+primario ::= LITERAL_ENTERO
+           | LITERAL_DECIMAL
+           | IDENTIFICADOR
+           | PAR_IZQ expresion PAR_DER
+           ;

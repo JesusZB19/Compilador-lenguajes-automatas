@@ -1,4 +1,0 @@
-// La segunda función no cierra el paréntesis ni el bloque.
-funcion vacio principal() {}
-
-funcion entero sumar( {}

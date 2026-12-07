@@ -1,6 +1,0 @@
-// Tres funciones con bloque vacío: sintaxis válida.
-funcion vacio principal() {}
-
-funcion entero sumar() {}
-
-funcion decimal promedio() {}
