@@ -3,6 +3,51 @@ package com.proyecto.compilador;
 import java_cup.runtime.*;
 
 /* -------------------------------------------------------------
+ * CÓDIGO DEL PARSER
+ * Cuenta los errores sintácticos y los informa en español.
+ * ------------------------------------------------------------- */
+parser code {:
+    private int erroresSintacticos = 0;
+
+    /**
+     * Devuelve la cantidad de errores sintácticos detectados.
+     *
+     * @return cantidad de errores; cero si el análisis fue correcto.
+     */
+    public int getErroresSintacticos() {
+        return erroresSintacticos;
+    }
+
+    /**
+     * Registra un error sintáctico e informa la ubicación del token actual.
+     *
+     * @param actual token donde el parser detectó el problema.
+     */
+    @Override
+    public void syntax_error(Symbol actual) {
+        erroresSintacticos++;
+        if (actual instanceof Token) {
+            Token token = (Token) actual;
+            System.err.println("Error sintáctico cerca de '" + token.value
+                    + "' en línea " + token.linea + ", columna " + token.columna);
+        } else {
+            System.err.println("Error sintáctico al final del archivo");
+        }
+    }
+
+    /**
+     * Evita el mensaje fatal en inglés: {@link #syntax_error(Symbol)} ya
+     * informó y contó el error, y el parser termina el análisis.
+     *
+     * @param actual token donde el parser no pudo recuperarse.
+     */
+    @Override
+    public void unrecovered_syntax_error(Symbol actual) {
+        // El error ya se informó en syntax_error().
+    }
+:};
+
+/* -------------------------------------------------------------
  * DECLARACIÓN DE TERMINALES (TOKENS)
  * Generan las constantes en sym.java para lexer.flex
  * ------------------------------------------------------------- */
@@ -24,12 +69,26 @@ terminal String IDENTIFICADOR;
 /* -------------------------------------------------------------
  * DECLARACIÓN DE NO TERMINALES
  * ------------------------------------------------------------- */
-non terminal inicio;
+non terminal inicio, lista_funciones, funcion, tipo;
 
 /* -------------------------------------------------------------
- * GRAMÁTICA PROVISIONAL
- * minima para generar Parser.java y sym.java
+ * GRAMÁTICA MÍNIMA
+ * Acepta una o más funciones con bloque vacío, por ejemplo:
+ *   funcion vacio principal() {}
+ *   funcion entero sumar() {}
+ * Las sentencias se agregarán en pasos posteriores.
  * ------------------------------------------------------------- */
 start with inicio;
 
-inicio ::= ;
+inicio ::= lista_funciones ;
+
+lista_funciones ::= funcion
+                  | lista_funciones funcion
+                  ;
+
+funcion ::= FUNCION tipo IDENTIFICADOR PAR_IZQ PAR_DER LLAVE_IZQ LLAVE_DER ;
+
+tipo ::= TIPO_ENTERO
+       | TIPO_DECIMAL
+       | TIPO_VACIO
+       ;

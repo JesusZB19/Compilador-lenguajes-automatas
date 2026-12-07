@@ -6,11 +6,11 @@ import java.io.IOException;
 /**
  * Punto de entrada del compilador.
  *
- * <p>Uso: {@code compilador <archivo-fuente> --tabla}</p>
+ * <p>Uso: {@code compilador <archivo-fuente> [--tabla]}</p>
  *
- * <p>Códigos de salida: {@code 0} si no hay errores léxicos, {@code 1} si el
+ * <p>Códigos de salida: {@code 0} si la sintaxis es válida, {@code 1} si el
  * archivo no se puede leer, {@code 2} si los argumentos no son válidos y
- * {@code 3} si se encontraron errores léxicos.</p>
+ * {@code 3} si se encontraron errores léxicos o sintácticos.</p>
  */
 public class Main {
 
@@ -27,8 +27,8 @@ public class Main {
     /** Código de salida cuando los argumentos no son válidos. */
     private static final int ERROR_USO = 2;
 
-    /** Código de salida cuando el lexer encuentra caracteres no reconocidos. */
-    private static final int ERROR_LEXICO = 3;
+    /** Código de salida cuando se encuentran errores léxicos o sintácticos. */
+    private static final int ERROR_ANALISIS = 3;
 
     /**
      * Ejecuta el compilador y termina la JVM con el código de salida resultante.
@@ -40,21 +40,24 @@ public class Main {
     }
 
     /**
-     * Interpreta los argumentos, analiza léxicamente el archivo indicado e imprime
-     * la tabla de tokens. Si hay caracteres inválidos, el lexer los reporta y
-     * continúa; la tabla contiene los tokens reconocidos, pero la ejecución
-     * termina con {@link #ERROR_LEXICO}.
+     * Interpreta los argumentos, analiza léxica y sintácticamente el archivo
+     * indicado y, si se solicita, imprime la tabla de tokens.
      *
-     * <p>Los argumentos se aceptan en cualquier orden: una ruta de archivo y el
-     * indicador {@code --tabla}. Cualquier otra combinación (falta la ruta, falta el
-     * indicador, una opción desconocida o más de una ruta) imprime el uso y devuelve
+     * <p>Los argumentos se aceptan en cualquier orden: una ruta de archivo y la
+     * opción opcional {@code --tabla}. Cualquier otra combinación (falta la ruta,
+     * una opción desconocida o más de una ruta) imprime el uso y devuelve
      * {@link #ERROR_USO}.</p>
      *
+     * <p>Si el análisis léxico encuentra caracteres inválidos, se informan y no
+     * se ejecuta el sintáctico, porque los tokens estarían incompletos. Si el
+     * léxico es correcto, el parser valida la sintaxis; ambos tipos de error
+     * terminan con {@link #ERROR_ANALISIS}.</p>
+     *
      * @param args argumentos de la línea de comandos.
-     * @return {@link #EXITO} si se imprimió la tabla sin errores léxicos,
+     * @return {@link #EXITO} si la sintaxis es válida,
      *         {@link #ERROR_EJECUCION} si el archivo no se pudo leer,
      *         {@link #ERROR_USO} si los argumentos no son válidos o
-     *         {@link #ERROR_LEXICO} si hubo caracteres no reconocidos.
+     *         {@link #ERROR_ANALISIS} si hubo errores léxicos o sintácticos.
      */
     private static int ejecutar(String[] args) {
         String ruta = null;
@@ -71,27 +74,38 @@ public class Main {
             }
         }
 
-        if (ruta == null || !tabla) {
+        if (ruta == null) {
             imprimirUso();
             return ERROR_USO;
         }
 
         try {
             ResultadoLexico resultado = ProcesadorLexico.analizar(ruta);
-            TablaTokens.imprimir(resultado.getTokens());
+            if (tabla) {
+                TablaTokens.imprimir(resultado.getTokens());
+            }
             if (resultado.tieneErroresLexicos()) {
                 // El lexer ya informó cada carácter no reconocido; este resumen
                 // comunica que la tabla impresa no implica una validación exitosa.
                 System.err.println("Se encontraron " + resultado.getErroresLexicos()
                         + " error(es) léxico(s); el archivo no es válido.");
-                return ERROR_LEXICO;
+                return ERROR_ANALISIS;
             }
+
+            int erroresSintacticos = ProcesadorSintactico.analizar(ruta);
+            if (erroresSintacticos > 0) {
+                System.err.println("Se encontraron " + erroresSintacticos
+                        + " error(es) sintáctico(s); el archivo no es válido.");
+                return ERROR_ANALISIS;
+            }
+
+            System.out.println("El archivo es sintácticamente válido.");
             return EXITO;
         } catch (FileNotFoundException e) {
             System.err.println("No se encontró el archivo: " + ruta);
             return ERROR_EJECUCION;
         } catch (IOException e) {
-            System.err.println("Error al leer '" + ruta + "': " + e.getMessage());
+            System.err.println("Error al procesar '" + ruta + "': " + e.getMessage());
             return ERROR_EJECUCION;
         }
     }
@@ -99,8 +113,8 @@ public class Main {
     /** Escribe el uso del programa en la salida de error. */
     private static void imprimirUso() {
         System.err.println();
-        System.err.println("Uso: compilador <archivo-fuente> --tabla");
+        System.err.println("Uso: compilador <archivo-fuente> [--tabla]");
         System.err.println();
-        System.err.println("  --tabla   imprime la tabla de tokens en la consola");
+        System.err.println("  --tabla   imprime además la tabla de tokens en la consola");
     }
 }
