@@ -1,0 +1,9 @@
+// Prueba léxica inválida: caracteres que no pertenecen al lenguaje.
+// El lexer informa cada carácter no reconocido y se detiene el análisis antes
+// del sintáctico.
+
+funcion vacio principal() {
+    entero a = 1;
+    @ # ? &
+    imprimir(a);
+}

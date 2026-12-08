@@ -53,6 +53,10 @@ public class Main {
      * léxico es correcto, el parser valida la sintaxis; ambos tipos de error
      * terminan con {@link #ERROR_ANALISIS}.</p>
      *
+     * <p>El resultado de cada etapa se informa por separado: los casos correctos
+     * van a la salida estándar y los errores (con su detalle y resumen) a la
+     * salida de error.</p>
+     *
      * @param args argumentos de la línea de comandos.
      * @return {@link #EXITO} si la sintaxis es válida,
      *         {@link #ERROR_EJECUCION} si el archivo no se pudo leer,
@@ -87,15 +91,16 @@ public class Main {
             if (resultado.tieneErroresLexicos()) {
                 // El lexer ya informó cada carácter no reconocido; este resumen
                 // comunica que la tabla impresa no implica una validación exitosa.
-                System.err.println("Se encontraron " + resultado.getErroresLexicos()
-                        + " error(es) léxico(s); el archivo no es válido.");
+                System.err.println("El archivo no es léxicamente válido: "
+                        + resultado.getErroresLexicos() + " error(es) léxico(s).");
                 return ERROR_ANALISIS;
             }
+            System.out.println("El archivo es léxicamente válido.");
 
             int erroresSintacticos = ProcesadorSintactico.analizar(ruta);
             if (erroresSintacticos > 0) {
-                System.err.println("Se encontraron " + erroresSintacticos
-                        + " error(es) sintáctico(s); el archivo no es válido.");
+                System.err.println("El archivo no es sintácticamente válido: "
+                        + erroresSintacticos + " error(es) sintáctico(s).");
                 return ERROR_ANALISIS;
             }
 

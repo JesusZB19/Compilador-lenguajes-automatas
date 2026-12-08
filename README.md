@@ -31,11 +31,16 @@ además los tokens reconocidos:
 java -jar target/compilador-1.0.jar src/test/resources/sintactico-valido.txt
 ```
 
-Si la sintaxis es válida, el programa termina con código `0` e imprime:
+Si el archivo pasa ambas etapas, el programa termina con código `0` e imprime,
+en la salida estándar:
 
 ```text
+El archivo es léxicamente válido.
 El archivo es sintácticamente válido.
 ```
+
+Los mensajes de éxito van a la salida estándar y los errores a la salida de
+error, con el detalle de cada etapa.
 
 Para ver también la tabla de tokens:
 
@@ -81,13 +86,14 @@ están implementados; un archivo que los use se reporta como error de sintaxis.
 
 ## Archivos de prueba
 
-En `src/test/resources/` hay tres casos listos para ejecutar:
+En `src/test/resources/` hay cuatro casos listos para ejecutar:
 
 | Archivo | Contenido | Resultado esperado |
 |---------|-----------|--------------------|
 | `sintactico-valido.txt` | todas las construcciones sintácticamente válidas hasta ahora | `0` |
 | `sintactica-invalido.txt` | errores de sintaxis representativos | `3` |
 | `tokens-validos.txt` | todos los tokens válidos declarados en el léxico (para probar con `--tabla`; falla en el parser mientras haya tokens sin regla sintáctica) | `3` |
+| `lexico-invalido.txt` | caracteres no reconocidos por el lexer | `3` |
 
 ## Probar errores de sintaxis
 
@@ -96,21 +102,33 @@ java -jar target/compilador-1.0.jar src/test/resources/sintactica-invalido.txt
 ```
 
 Los errores se muestran con la línea y la columna del token problemático, y el
-programa termina con código `3`. El parser se detiene en el primer error
-sintáctico.
+programa termina con código `3`. La salida es, por ejemplo:
+
+```text
+Error sintáctico cerca de ';' en línea 6, columna 18
+El archivo no es sintácticamente válido: 1 error(es) sintáctico(s).
+```
+
+Antes del error se habrá impreso `El archivo es léxicamente válido.`. El parser
+se detiene en el primer error sintáctico.
 
 ## Probar errores léxicos
 
-Cualquier carácter fuera del lenguaje, como `@` o `#`, se informa en la etapa
-léxica. Puedes probarlo creando un archivo con uno de ellos y ejecutando el
-programa con `--tabla`:
+Este caso incluye `@`, `#`, `?` y `&`, que no pertenecen al lenguaje:
 
 ```bash
-java -jar target/compilador-1.0.jar mi_archivo.txt --tabla
+java -jar target/compilador-1.0.jar src/test/resources/lexico-invalido.txt --tabla
 ```
 
-Los errores se muestran en la salida de error. El programa no continúa con el
-análisis sintáctico y termina con código `3`.
+Los errores se muestran en la salida de error, junto con el resumen:
+
+```text
+Error léxico: Carácter no reconocido '@' en línea 7, columna 5
+...
+El archivo no es léxicamente válido: 4 error(es) léxico(s).
+```
+
+El programa no continúa con el análisis sintáctico y termina con código `3`.
 
 ## Códigos de salida
 
