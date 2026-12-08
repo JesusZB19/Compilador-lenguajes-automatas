@@ -12,19 +12,36 @@ import java_cup.runtime.*;
 %line                     /* Rastreo de número de línea */
 %column                   /* Rastreo de número de columna */
 %char                     /* Rastreo de offset de carácter */
+%xstate COMENTARIO_BLOQUE
 
 %{
     /* Cuenta caracteres inválidos para que la aplicación pueda marcar el
        análisis como fallido, aunque el lexer continúe recuperándose. */
     private int erroresLexicos = 0;
 
+    /* Posición donde empezó el comentario de bloque actual. */
+    private int comentarioLinea = 0;
+    private int comentarioColumna = 0;
+
     /**
-     * Devuelve cuántos caracteres no reconoció el lexer desde que fue creado.
+     * Devuelve cuántos caracteres inválidos reconoció el lexer desde que fue
+     * creado.
      *
      * @return cantidad de errores léxicos registrados.
      */
     public int getErroresLexicos() {
         return erroresLexicos;
+    }
+
+    /**
+     * Informa de un error léxico en la posición actual y lo contabiliza.
+     *
+     * @param descripcion texto que explica el problema.
+     */
+    private void errorLexico(String descripcion) {
+        erroresLexicos++;
+        System.err.println("Error léxico: " + descripcion
+                + " en línea " + (yyline + 1) + ", columna " + (yycolumn + 1));
     }
 %}
 
@@ -34,10 +51,15 @@ Digito        = [0-9]
 Identificador = {Letra}({Letra}|{Digito})*
 Entero        = {Digito}+
 Decimal       = {Digito}+"."{Digito}+
-Cadena        = \"([^\"\\\r\n]|\\.)*\"
+/* Un número seguido de letras no es un número ni un identificador válido. */
+MalEntero     = {Digito}+{Letra}({Letra}|{Digito})*
+MalDecimal    = {Digito}+"."{Digito}+{Letra}({Letra}|{Digito})*([+-]{Digito}+)?
+/* Solo se admiten los escapes \" y \\ dentro de una cadena. */
+Cadena        = \"([^\"\\\r\n]|\\\"|\\\\)*\"
+/* Cadena con algún escape no admitido: se descarta completa. */
+CadenaMala    = \"([^\"\\\r\n]|\\\"|\\\\)*\\([^\"\\])([^\"\\\r\n]|\\.)*\"
 Espacio       = [ \t\r\n]+
 ComentarioLinea = "//".*
-ComentarioBloque= "/*" [^*]* "*"+ ([^/*] [^*]* "*"+)* "/"
 
 %%
 
@@ -62,6 +84,8 @@ ComentarioBloque= "/*" [^*]* "*"+ ([^/*] [^*]* "*"+)* "/"
 "falso"       { return new Token(sym.LITERAL_FALSO, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 
 /* --- OPERADORES Y SÍMBOLOS DE PUNTUACIÓN --- */
+"==="         { errorLexico("Operador no reconocido '===' (¿sobra un '='?)"); }
+"!=="         { errorLexico("Operador no reconocido '!==' (¿sobra un '='?)"); }
 "=="          { return new Token(sym.IGUALDAD, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 "!="          { return new Token(sym.DIFERENTE, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 "<="          { return new Token(sym.MENOR_IGUAL, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
@@ -85,8 +109,12 @@ ComentarioBloque= "/*" [^*]* "*"+ ([^/*] [^*]* "*"+)* "/"
 "}"           { return new Token(sym.LLAVE_DER, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 ";"           { return new Token(sym.PUNTO_COMA, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 ","           { return new Token(sym.COMA, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
+"*/"          { errorLexico("Se encontró '*/' sin un '/*' que lo abra"); }
 
 /* --- LITERALES E IDENTIFICADORES --- */
+{MalEntero}     { errorLexico("Número o identificador mal formado '" + yytext() + "'"); }
+{MalDecimal}    { errorLexico("Número mal formado '" + yytext() + "'"); }
+{CadenaMala}    { errorLexico("Cadena con escape no admitido '" + yytext() + "'"); }
 {Entero}        { return new Token(sym.LITERAL_ENTERO, (int) yychar, (int) (yychar + yylength() - 1), Integer.parseInt(yytext()), yyline + 1, yycolumn + 1); }
 {Decimal}       { return new Token(sym.LITERAL_DECIMAL, (int) yychar, (int) (yychar + yylength() - 1), Double.parseDouble(yytext()), yyline + 1, yycolumn + 1); }
 {Cadena}        { return new Token(sym.LITERAL_CADENA, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
@@ -95,12 +123,24 @@ ComentarioBloque= "/*" [^*]* "*"+ ([^/*] [^*]* "*"+)* "/"
 /* --- IGNORAR ESPACIOS Y COMENTARIOS --- */
 {Espacio}           { /* Ignorar */ }
 {ComentarioLinea}   { /* Ignorar */ }
-{ComentarioBloque}  { /* Ignorar */ }
+"/*"                { comentarioLinea = yyline + 1;
+                      comentarioColumna = yycolumn + 1;
+                      yybegin(COMENTARIO_BLOQUE); }
+
+/* --- COMENTARIO DE BLOQUE (ESTADO EXCLUSIVO) --- */
+<COMENTARIO_BLOQUE> {
+    "*/"      { yybegin(YYINITIAL); }
+    [^]       { /* Ignorar todo carácter del comentario, incluidos saltos. */ }
+    <<EOF>>   { erroresLexicos++;
+                System.err.println("Error léxico: Comentario de bloque sin cerrar (inicia en línea "
+                        + comentarioLinea + ", columna " + comentarioColumna + ")");
+                yybegin(YYINITIAL);
+                return new Symbol(sym.EOF); }
+}
 
 /* --- MANEJO DE ERRORES LÉXICOS --- */
 .             {
                 /* Se descarta el carácter y se continúa para detectar posibles
                    errores posteriores; el contador impide declarar válida la entrada. */
-                erroresLexicos++;
-                System.err.println("Error léxico: Carácter no reconocido '" + yytext() + "' en línea " + (yyline + 1) + ", columna " + (yycolumn + 1));
+                errorLexico("Carácter no reconocido '" + yytext() + "'");
               }

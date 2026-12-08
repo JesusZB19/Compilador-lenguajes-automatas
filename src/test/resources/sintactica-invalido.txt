@@ -1,15 +1,15 @@
 // Prueba sintáctica inválida representativa.
 // Sin errores léxicos; el parser se detiene en el primer error sintáctico
-// (línea 7: falta el operando después de '+').
+// (línea 6: comparaciones encadenadas).
 
 funcion entero malo() {
-    retornar 1 + ;
+    retornar 1 <= 2 <= 3;
 }
 
 funcion vacio principal() {
     vacio x;                 // 'vacio' no es tipo de variable
     imprimir(1)              // falta ';'
-    booleano ok = verdadero; // tokens aún sin reglas en la gramática
-    si (1 < 2) {}
-    mientras (1 < 2) {}
+    retornar 1 + ;           // falta el operando
+    si (1 < 2) {}            // 'si' aún no está en la gramática
+    mientras (1 < 2) {}      // 'mientras' aún no está en la gramática
 }

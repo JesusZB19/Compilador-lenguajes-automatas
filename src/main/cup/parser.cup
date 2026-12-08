@@ -78,7 +78,7 @@ terminal String IDENTIFICADOR;
 non terminal inicio, lista_funciones, funcion, tipo, tipo_dato;
 non terminal bloque, lista_sentencias, sentencia, retorno, declaracion, asignacion;
 non terminal impresion;
-non terminal expresion, comparacion, aritmetica, termino, factor, primario;
+non terminal expresion, expresion_o, expresion_y, comparacion, aritmetica, termino, factor, primario;
 
 /* -------------------------------------------------------------
  * GRAMÁTICA INICIAL
@@ -107,12 +107,14 @@ tipo ::= TIPO_ENTERO
 /* Tipo de una variable o parámetro: "vacio" no puede usarse aquí. */
 tipo_dato ::= TIPO_ENTERO
             | TIPO_DECIMAL
+            | TIPO_BOOLEANO
+            | TIPO_CADENA
             ;
 
 /* -------------------------------------------------------------
  * BLOQUE Y SENTENCIAS
  * lista_sentencias puede ser vacía, por eso un bloque vacío {} es
- * válido. Se admiten retorno, declaración y asignación.
+ * válido. Se admiten retorno, declaración, asignación e impresión.
  * ------------------------------------------------------------- */
 bloque ::= LLAVE_IZQ lista_sentencias LLAVE_DER ;
 
@@ -143,16 +145,27 @@ impresion ::= IMPRIMIR PAR_IZQ expresion PAR_DER PUNTO_COMA ;
 
 /* -------------------------------------------------------------
  * EXPRESIONES
- * Precedencia de Java: * y / antes que + y -; las comparaciones
- * van por debajo de la aritmética y no se encadenan.
+ * Precedencia de Java: * / % antes que + y -; después las
+ * comparaciones, luego && y por último ||. Las comparaciones no se
+ * encadenan y solo se admite un operador unario (- o !) a la vez.
  * ------------------------------------------------------------- */
-expresion ::= comparacion ;
+expresion ::= expresion_o ;
+
+expresion_o ::= expresion_y
+              | expresion_o O expresion_y
+              ;
+
+expresion_y ::= comparacion
+              | expresion_y Y comparacion
+              ;
 
 comparacion ::= aritmetica
               | aritmetica IGUALDAD aritmetica
               | aritmetica DIFERENTE aritmetica
               | aritmetica MENOR aritmetica
+              | aritmetica MENOR_IGUAL aritmetica
               | aritmetica MAYOR aritmetica
+              | aritmetica MAYOR_IGUAL aritmetica
               ;
 
 aritmetica ::= termino
@@ -163,14 +176,18 @@ aritmetica ::= termino
 termino ::= factor
           | termino MULTIPLICACION factor
           | termino DIVISION factor
+          | termino MODULO factor
           ;
 
 factor ::= primario
          | MENOS primario
+         | NEGACION primario
          ;
 
 primario ::= LITERAL_ENTERO
            | LITERAL_DECIMAL
+           | LITERAL_VERDADERO
+           | LITERAL_FALSO
            | IDENTIFICADOR
            | PAR_IZQ expresion PAR_DER
            ;

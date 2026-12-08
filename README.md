@@ -72,28 +72,36 @@ funcion entero suma() {
     retornar 1 + 2 * 3;
 }
 
-funcion decimal promedio() {
-    retornar (10 + 20) / 2;
+funcion entero comparaciones() {
+    booleano listo = verdadero;
+    imprimir(listo && 1 <= 2 || 3 >= 4);
+    retornar 10 % 3;
 }
 ```
 
-En las expresiones se admite aritmética (`+`, `-`, `*`, `/`), comparaciones
-(`==`, `!=`, `<`, `>`) y paréntesis, con la precedencia habitual de Java.
+En las expresiones se admite aritmética (`+`, `-`, `*`, `/`, `%`), comparaciones
+(`==`, `!=`, `<`, `<=`, `>`, `>=`), operadores lógicos (`&&`, `||`, `!`),
+literales booleanos (`verdadero`, `falso`) y paréntesis, con la precedencia
+habitual de Java. Las comparaciones no se encadenan.
 
-Las variables se declaran con `entero` o `decimal`; `vacio` solo se usa como
-tipo de retorno de una función. Los parámetros, `si` y `mientras` todavía no
-están implementados; un archivo que los use se reporta como error de sintaxis.
+Las variables se declaran con `entero`, `decimal`, `booleano` o `cadena`;
+`vacio` solo se usa como tipo de retorno de una función. Los literales de texto
+todavía no se pueden usar dentro de una expresión, aunque el lexer sí los
+reconoce. Los parámetros, `constante` y las sentencias de control (`si`,
+`mientras`) todavía no están implementados; un archivo que los use se reporta
+como error de sintaxis.
 
 ## Archivos de prueba
 
-En `src/test/resources/` hay cuatro casos listos para ejecutar:
+En `src/test/resources/` hay cinco casos listos para ejecutar:
 
 | Archivo | Contenido | Resultado esperado |
 |---------|-----------|--------------------|
 | `sintactico-valido.txt` | todas las construcciones sintácticamente válidas hasta ahora | `0` |
 | `sintactica-invalido.txt` | errores de sintaxis representativos | `3` |
 | `tokens-validos.txt` | todos los tokens válidos declarados en el léxico (para probar con `--tabla`; falla en el parser mientras haya tokens sin regla sintáctica) | `3` |
-| `lexico-invalido.txt` | caracteres no reconocidos por el lexer | `3` |
+| `lexico-invalido.txt` | caracteres no reconocidos (`@`, `#`, `?`, `&`) | `3` |
+| `tokens-invalidos.txt` | lexemas mal formados que antes se partían en tokens válidos (`1a`, `0x1F`, `1.5e3`, `===`, `!==`, escape inválido, `*/` suelto, comentario sin cerrar) | `3` |
 
 ## Probar errores de sintaxis
 

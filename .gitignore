@@ -37,3 +37,6 @@ help/
 # Sistema operativo
 .DS_Store
 Thumbs.db
+
+# otros
+prueba.txt
