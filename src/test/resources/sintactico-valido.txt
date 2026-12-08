@@ -1,0 +1,41 @@
+// Prueba sintáctica válida representativa de todo el estado actual.
+// Cubre: múltiples funciones, tipos de retorno (vacio, entero, decimal),
+// bloque vacío, declaraciones con y sin inicialización, asignaciones,
+// impresión, retornos con y sin expresión, precedencia aritmética,
+// paréntesis, menos unario, comparaciones y comentarios.
+
+/* Bloque principal con variables, asignaciones, impresión y retorno vacío. */
+funcion vacio principal() {
+    entero a;
+    entero b = 2;
+    decimal c = 1.5;
+    a = b + 3;
+    c = c * 2.0;
+    imprimir(a);
+    imprimir(b + c);
+    retornar;
+}
+
+funcion entero calculo() {
+    imprimir(1 + 2 * 3 - 4 / 2);
+    retornar (1 + 2) * 3;
+}
+
+funcion entero negativo() {
+    retornar -5;
+}
+
+funcion entero comparaciones() {
+    entero x = 1;
+    entero y = 2;
+    imprimir(x == y);
+    imprimir(x != y);
+    imprimir(x < y);
+    retornar x > y;
+}
+
+funcion decimal mitad() {
+    retornar (10 + 20) / 2;
+}
+
+funcion vacio vacia() {}

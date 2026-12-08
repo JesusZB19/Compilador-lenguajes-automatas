@@ -34,6 +34,7 @@ Digito        = [0-9]
 Identificador = {Letra}({Letra}|{Digito})*
 Entero        = {Digito}+
 Decimal       = {Digito}+"."{Digito}+
+Cadena        = \"([^\"\\\r\n]|\\.)*\"
 Espacio       = [ \t\r\n]+
 ComentarioLinea = "//".*
 ComentarioBloque= "/*" [^*]* "*"+ ([^/*] [^*]* "*"+)* "/"
@@ -46,18 +47,35 @@ ComentarioBloque= "/*" [^*]* "*"+ ([^/*] [^*]* "*"+)* "/"
 "si"          { return new Token(sym.SI, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 "sino"        { return new Token(sym.SINO, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 "mientras"    { return new Token(sym.MIENTRAS, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
+"para"        { return new Token(sym.PARA, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
+"hacer"       { return new Token(sym.HACER, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
+"romper"      { return new Token(sym.ROMPER, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
+"continuar"   { return new Token(sym.CONTINUAR, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
+"constante"   { return new Token(sym.CONSTANTE, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 "imprimir"    { return new Token(sym.IMPRIMIR, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 "entero"      { return new Token(sym.TIPO_ENTERO, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 "decimal"     { return new Token(sym.TIPO_DECIMAL, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
+"booleano"    { return new Token(sym.TIPO_BOOLEANO, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
+"cadena"      { return new Token(sym.TIPO_CADENA, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 "vacio"       { return new Token(sym.TIPO_VACIO, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
+"verdadero"   { return new Token(sym.LITERAL_VERDADERO, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
+"falso"       { return new Token(sym.LITERAL_FALSO, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 
 /* --- OPERADORES Y SÍMBOLOS DE PUNTUACIÓN --- */
 "=="          { return new Token(sym.IGUALDAD, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 "!="          { return new Token(sym.DIFERENTE, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
+"<="          { return new Token(sym.MENOR_IGUAL, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
+">="          { return new Token(sym.MAYOR_IGUAL, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
+"&&"          { return new Token(sym.Y, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
+"||"          { return new Token(sym.O, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
+"++"          { return new Token(sym.INCREMENTO, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
+"--"          { return new Token(sym.DECREMENTO, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
+"!"           { return new Token(sym.NEGACION, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 "+"           { return new Token(sym.MAS, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 "-"           { return new Token(sym.MENOS, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 "/"           { return new Token(sym.DIVISION, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 "*"           { return new Token(sym.MULTIPLICACION, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
+"%"           { return new Token(sym.MODULO, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 "="           { return new Token(sym.ASIGNACION, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 "<"           { return new Token(sym.MENOR, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 ">"           { return new Token(sym.MAYOR, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
@@ -71,6 +89,7 @@ ComentarioBloque= "/*" [^*]* "*"+ ([^/*] [^*]* "*"+)* "/"
 /* --- LITERALES E IDENTIFICADORES --- */
 {Entero}        { return new Token(sym.LITERAL_ENTERO, (int) yychar, (int) (yychar + yylength() - 1), Integer.parseInt(yytext()), yyline + 1, yycolumn + 1); }
 {Decimal}       { return new Token(sym.LITERAL_DECIMAL, (int) yychar, (int) (yychar + yylength() - 1), Double.parseDouble(yytext()), yyline + 1, yycolumn + 1); }
+{Cadena}        { return new Token(sym.LITERAL_CADENA, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 {Identificador} { return new Token(sym.IDENTIFICADOR, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 
 /* --- IGNORAR ESPACIOS Y COMENTARIOS --- */

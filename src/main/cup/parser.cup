@@ -54,16 +54,22 @@ parser code {:
 
 // Palabras reservadas
 terminal FUNCION, RETORNAR, SI, SINO, MIENTRAS, IMPRIMIR;
-terminal TIPO_ENTERO, TIPO_DECIMAL, TIPO_VACIO;
+terminal PARA, HACER, ROMPER, CONTINUAR, CONSTANTE;
+terminal TIPO_ENTERO, TIPO_DECIMAL, TIPO_BOOLEANO, TIPO_CADENA, TIPO_VACIO;
+terminal LITERAL_VERDADERO, LITERAL_FALSO;
 
 // Operadores y delimitadores
-terminal IGUALDAD, DIFERENTE, MAS, MENOS, DIVISION, MULTIPLICACION;
-terminal ASIGNACION, MENOR, MAYOR;
+terminal IGUALDAD, DIFERENTE, MENOR_IGUAL, MAYOR_IGUAL, MENOR, MAYOR;
+terminal Y, O, NEGACION;
+terminal MAS, MENOS, MULTIPLICACION, DIVISION, MODULO;
+terminal INCREMENTO, DECREMENTO;
+terminal ASIGNACION;
 terminal PAR_IZQ, PAR_DER, LLAVE_IZQ, LLAVE_DER, PUNTO_COMA, COMA;
 
 // Literales e Identificadores (con tipo de dato asociado para el Parser)
 terminal Integer LITERAL_ENTERO;
 terminal Double LITERAL_DECIMAL;
+terminal String LITERAL_CADENA;
 terminal String IDENTIFICADOR;
 
 /* -------------------------------------------------------------

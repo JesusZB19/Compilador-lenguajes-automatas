@@ -28,7 +28,7 @@ Indica la ruta del archivo fuente. La opción `--tabla` es opcional y muestra
 además los tokens reconocidos:
 
 ```bash
-java -jar target/compilador-1.0.jar src/test/resources/valido.txt
+java -jar target/compilador-1.0.jar src/test/resources/sintactico-valido.txt
 ```
 
 Si la sintaxis es válida, el programa termina con código `0` e imprime:
@@ -40,13 +40,13 @@ El archivo es sintácticamente válido.
 Para ver también la tabla de tokens:
 
 ```bash
-java -jar target/compilador-1.0.jar src/test/resources/valido.txt --tabla
+java -jar target/compilador-1.0.jar src/test/resources/sintactico-valido.txt --tabla
 ```
 
 También puedes ejecutarlo con Maven:
 
 ```bash
-mvn compile exec:java -Dexec.args="src/test/resources/valido.txt --tabla"
+mvn compile exec:java -Dexec.args="src/test/resources/sintactico-valido.txt --tabla"
 ```
 
 ## Alcance actual de la sintaxis
@@ -81,17 +81,18 @@ están implementados; un archivo que los use se reporta como error de sintaxis.
 
 ## Archivos de prueba
 
-En `src/test/resources/` hay dos casos listos para ejecutar:
+En `src/test/resources/` hay tres casos listos para ejecutar:
 
 | Archivo | Contenido | Resultado esperado |
 |---------|-----------|--------------------|
-| `valido.txt` | todas las construcciones válidas: funciones, tipos de retorno, variables, asignaciones, impresiones, expresiones y comparaciones | `0` |
-| `invalido.txt` | errores de sintaxis: expresión incompleta, `vacio` como tipo, `imprimir` sin `;`, `si`/`mientras` aún no soportados | `3` |
+| `sintactico-valido.txt` | todas las construcciones sintácticamente válidas hasta ahora | `0` |
+| `sintactica-invalido.txt` | errores de sintaxis representativos | `3` |
+| `tokens-validos.txt` | todos los tokens válidos declarados en el léxico (para probar con `--tabla`; falla en el parser mientras haya tokens sin regla sintáctica) | `3` |
 
 ## Probar errores de sintaxis
 
 ```bash
-java -jar target/compilador-1.0.jar src/test/resources/invalido.txt
+java -jar target/compilador-1.0.jar src/test/resources/sintactica-invalido.txt
 ```
 
 Los errores se muestran con la línea y la columna del token problemático, y el
