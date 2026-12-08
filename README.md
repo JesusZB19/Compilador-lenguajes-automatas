@@ -72,10 +72,18 @@ funcion entero suma() {
     retornar 1 + 2 * 3;
 }
 
-funcion entero comparaciones() {
-    booleano listo = verdadero;
-    imprimir(listo && 1 <= 2 || 3 >= 4);
-    retornar 10 % 3;
+funcion vacio control() {
+    entero n = 3;
+    si (n > 0) {
+        imprimir(n);
+    } sino si (n == 0) {
+        imprimir(0);
+    } sino {
+        imprimir(-1);
+    }
+    mientras (n > 0) {
+        n = n - 1;
+    }
 }
 ```
 
@@ -85,11 +93,12 @@ literales booleanos (`verdadero`, `falso`) y paréntesis, con la precedencia
 habitual de Java. Las comparaciones no se encadenan.
 
 Las variables se declaran con `entero`, `decimal`, `booleano` o `cadena`;
-`vacio` solo se usa como tipo de retorno de una función. Los literales de texto
-todavía no se pueden usar dentro de una expresión, aunque el lexer sí los
-reconoce. Los parámetros, `constante` y las sentencias de control (`si`,
-`mientras`) todavía no están implementados; un archivo que los use se reporta
-como error de sintaxis.
+`vacio` solo se usa como tipo de retorno de una función. En `si` y `mientras` la
+condición va entre paréntesis y el cuerpo **siempre** entre llaves; se admite
+`sino` y `sino si` encadenado. Los literales de texto todavía no se pueden usar
+dentro de una expresión, aunque el lexer sí los reconoce. Los parámetros,
+`constante`, `para`, `hacer` y los incrementos (`++`, `--`) todavía no están
+implementados; un archivo que los use se reporta como error de sintaxis.
 
 ## Archivos de prueba
 

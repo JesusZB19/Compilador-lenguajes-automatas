@@ -1,15 +1,18 @@
 // Prueba sintáctica inválida representativa.
 // Sin errores léxicos; el parser se detiene en el primer error sintáctico
-// (línea 6: comparaciones encadenadas).
+// (línea 6: el cuerpo del 'si' debe ir entre llaves).
 
-funcion entero malo() {
-    retornar 1 <= 2 <= 3;
+funcion vacio malo() {
+    si (1 < 2) imprimir(1);
+}
+
+funcion entero malo2() {
+    retornar 1 <= 2 <= 3;    // comparaciones no se encadenan
 }
 
 funcion vacio principal() {
     vacio x;                 // 'vacio' no es tipo de variable
     imprimir(1)              // falta ';'
     retornar 1 + ;           // falta el operando
-    si (1 < 2) {}            // 'si' aún no está en la gramática
-    mientras (1 < 2) {}      // 'mientras' aún no está en la gramática
+    mientras (1 < 2)         // falta el bloque del ciclo
 }

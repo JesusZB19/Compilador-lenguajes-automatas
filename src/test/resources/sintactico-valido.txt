@@ -1,8 +1,7 @@
 // Prueba sintáctica válida representativa de todo el estado actual.
-// Cubre: múltiples funciones, tipos de retorno, bloque vacío, declaraciones
-// (enteras, decimales, booleanas y cadena), asignaciones, impresión, retornos,
-// precedencia aritmética, paréntesis, unarios, comparaciones y operadores
-// lógicos, además de comentarios.
+// Cubre: múltiples funciones, tipos de retorno, bloque vacío, declaraciones,
+// asignaciones, impresiones, retornos, expresiones completas y control de
+// flujo: si, si/sino, "sino si", while y condicionales anidados.
 
 /* Bloque principal con variables, asignaciones, impresión y retorno vacío. */
 funcion vacio principal() {
@@ -40,6 +39,38 @@ funcion entero comparaciones() {
     imprimir(x >= y);
     imprimir(x < y || y > x && x != y);
     retornar x % y;
+}
+
+funcion vacio control_flujo() {
+    entero n = 3;
+
+    si (n > 0) {
+        imprimir(n);
+    }
+
+    si (n == 0) {
+        imprimir(0);
+    } sino {
+        imprimir(1);
+    }
+
+    si (n < 0) {
+        imprimir(-1);
+    } sino si (n == 0) {
+        imprimir(0);
+    } sino {
+        imprimir(1);
+    }
+
+    mientras (n > 0) {
+        si (n == 5) {
+            imprimir(n);
+        } sino {
+            n = n - 1;
+        }
+    }
+
+    mientras (verdadero) {}
 }
 
 funcion decimal mitad() {
