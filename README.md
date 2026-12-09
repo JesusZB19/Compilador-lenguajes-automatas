@@ -2,8 +2,8 @@
 
 Proyecto académico para analizar archivos escritos en un lenguaje imperativo
 básico en español, inspirado en Java y sin objetos. Valida el análisis léxico y
-sintáctico de funciones, variables, retornos y expresiones; todavía no ejecuta
-programas ni genera código.
+sintáctico de funciones, variables globales y locales, arreglos, retornos,
+expresiones y control de flujo; todavía no ejecuta programas ni genera código.
 
 ## Requisitos
 
@@ -87,57 +87,67 @@ panel derecho y muestra los mismos mensajes y códigos que la línea de comandos
 
 ## Alcance actual de la sintaxis
 
-La gramática acepta una o más funciones. El cuerpo de cada función es un bloque
-que puede estar vacío o contener sentencias `retornar`, declaraciones,
-asignaciones e impresiones:
+Antes de las funciones pueden aparecer declaraciones globales; después van una
+o más funciones, cuyo tipo de retorno puede ser `entero`, `decimal`, `booleano`,
+`cadena` o `vacio`:
 
 ```text
-funcion vacio principal() {
-    entero a;
-    entero b = 2;
-    a = b + 3;
-    imprimir(a);
-}
-
-funcion entero suma(entero a, entero b) {
-    retornar a + b;
-}
+constante entero LIMITE = 10;
+decimal tabla[3];
 
 funcion vacio principal() {
-    entero x = suma(1, 2);
-    imprimir(x);
+    entero numeros[5];
+    entero a = LIMITE;
+    cadena mensaje = "Hola \"mundo\"";
+    leer(a);
+    numeros[0] = a;
+    imprimir(numeros[0]);
+    imprimir(mensaje);
+    saludo();
+    a++;
+
+    para (entero i = 0; i < 5; i++) {
+        si (i == 2) {
+            continuar;
+        }
+        imprimir(i);
+    }
+
+    hacer {
+        a--;
+    } mientras (a > 0);
 }
 
-funcion vacio control() {
-    entero n = 3;
-    si (n > 0) {
-        imprimir(n);
-    } sino si (n == 0) {
-        imprimir(0);
-    } sino {
-        imprimir(-1);
-    }
-    mientras (n > 0) {
-        n = n - 1;
-    }
+funcion booleano esPositivo(entero x) {
+    retornar x > 0;
+}
+
+funcion cadena saludo() {
+    retornar "hola";
 }
 ```
 
 En las expresiones se admite aritmética (`+`, `-`, `*`, `/`, `%`), comparaciones
 (`==`, `!=`, `<`, `<=`, `>`, `>=`), operadores lógicos (`&&`, `||`, `!`),
-literales booleanos (`verdadero`, `falso`) y paréntesis, con la precedencia
-habitual de Java. Las comparaciones no se encadenan. Las funciones pueden tener
-parámetros (`entero`, `decimal`, `booleano`, `cadena`) y se pueden llamar dentro
-de una expresión, incluso con llamadas anidadas.
+literales numéricos, de texto (`"..."`) y booleanos (`verdadero`, `falso`),
+identificadores, llamadas a función —incluso anidadas—, lectura de arreglos
+(`a[i]`) y paréntesis, con la precedencia habitual de Java. Las comparaciones no
+se encadenan y solo se admite un operador unario a la vez.
 
 Las variables se declaran con `entero`, `decimal`, `booleano` o `cadena`;
-`vacio` solo se usa como tipo de retorno de una función. En `si` y `mientras` la
-condición va entre paréntesis y el cuerpo **siempre** entre llaves; se admite
-`sino` y `sino si` encadenado. También se permiten bloques anidados como
-sentencia. Los literales de texto todavía no se pueden usar dentro de una
-expresión, aunque el lexer sí los reconoce. `constante`, `para`, `hacer` y los
-incrementos (`++`, `--`) todavía no están implementados; un archivo que los use
-se reporta como error de sintaxis.
+`vacio` solo se usa como tipo de retorno. `constante` exige un valor inicial y
+los arreglos se declaran con un tamaño literal (`entero numeros[5];`); se
+escribe y se lee con `numeros[0] = 1;` e `imprimir(numeros[0]);`. `leer(x);`
+lee en un identificador. Las funciones pueden invocarse dentro de una expresión
+o como sentencia suelta (`saludo();`). Los incrementos `++` y `--` se escriben
+en forma postfija y como sentencia (`a++;`).
+
+En `si`, `mientras` y `para` la condición va entre paréntesis y el cuerpo
+**siempre** entre llaves; se admite `sino` y `sino si` encadenado, `hacer {
+... } mientras (...);`, `romper;` y `continuar;`. También se permiten bloques
+anidados. No hay análisis semántico: no se comprueba que las variables existan,
+que los tipos coincidan, la aridad de las llamadas, los límites de los arreglos
+ni que `romper`/`continuar` estén dentro de un ciclo.
 
 ## Archivos de prueba
 
@@ -147,7 +157,7 @@ En `src/test/resources/` hay cinco casos listos para ejecutar:
 |---------|-----------|--------------------|
 | `sintactico-valido.txt` | todas las construcciones sintácticamente válidas hasta ahora | `0` |
 | `sintactica-invalido.txt` | errores de sintaxis representativos | `3` |
-| `tokens-validos.txt` | todos los tokens válidos declarados en el léxico (para probar con `--tabla`; falla en el parser mientras haya tokens sin regla sintáctica) | `3` |
+| `tokens-validos.txt` | los 48 tokens válidos del léxico; con `--tabla` imprime la tabla completa y el archivo es sintácticamente válido | `0` |
 | `lexico-invalido.txt` | caracteres no reconocidos (`@`, `#`, `?`, `&`) | `3` |
 | `tokens-invalidos.txt` | lexemas mal formados que antes se partían en tokens válidos (`1a`, `0x1F`, `1.5e3`, `===`, `!==`, escape inválido, `*/` suelto, comentario sin cerrar) | `3` |
 

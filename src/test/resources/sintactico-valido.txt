@@ -3,19 +3,40 @@
 // asignaciones, impresiones, retornos, expresiones completas y control de
 // flujo: si, si/sino, "sino si", while y condicionales anidados.
 
+// Declaraciones globales: van antes de la primera función.
+constante entero LIMITE = 100;
+decimal factor = 2.5;
+cadena etiqueta = "global";
+decimal tabla[3];
+
 /* Bloque principal con variables, asignaciones, impresión y retorno vacío. */
 funcion vacio principal() {
-    entero a;
+    constante entero TOPE = 10;
+    entero a = TOPE;
     entero b = 2;
     decimal c = 1.5;
     booleano listo = verdadero;
     booleano fallo = !falso;
-    cadena mensaje;
+    cadena mensaje = "Hola \"mundo\"";
+    entero numeros[5];
+    numeros[0] = TOPE;
+    tabla[1] = factor;
+    leer(a);
     a = b + 3;
     c = c * 2.0;
     imprimir(a);
     imprimir(b + c);
     imprimir(listo && !fallo);
+    imprimir(mensaje);
+    imprimir("literal");
+    imprimir(LIMITE);
+    imprimir(factor);
+    imprimir(etiqueta);
+    imprimir(numeros[0]);
+    imprimir(tabla[1] + numeros[0]);
+    saludo();
+    a++;
+    a--;
     retornar;
 }
 
@@ -26,6 +47,14 @@ funcion entero calculo() {
 
 funcion entero negativo() {
     retornar -5;
+}
+
+funcion booleano esPositivo(entero x) {
+    retornar x > 0;
+}
+
+funcion cadena saludo() {
+    retornar "hola";
 }
 
 funcion entero comparaciones() {
@@ -100,10 +129,35 @@ funcion vacio usar_parametros() {
     imprimir(sumar(sumar(1, 2), 4));
     imprimir(sin_parametros());
     imprimir(ponderado(1, 2.5, verdadero, mensaje));
+    booleano positivo = esPositivo(x);
+    imprimir(esPositivo(sumar(1, 2)));
+    imprimir(saludo());
 }
 
 funcion decimal mitad() {
     retornar (10 + 20) / 2;
+}
+
+funcion vacio ciclos_completos() {
+    entero total = 0;
+
+    para (entero i = 0; i < 10; i++) {
+        si (i == 5) {
+            continuar;
+        }
+        total = total + i;
+        si (i == 8) {
+            romper;
+        }
+    }
+
+    hacer {
+        total++;
+    } mientras (total < 20);
+
+    para (; total > 0; total--) {}
+
+    imprimir(total);
 }
 
 funcion vacio vacia() {}

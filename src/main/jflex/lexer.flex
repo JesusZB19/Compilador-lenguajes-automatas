@@ -98,6 +98,7 @@ ComentarioLinea = "//".*
 "continuar"   { return new Token(sym.CONTINUAR, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 "constante"   { return new Token(sym.CONSTANTE, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 "imprimir"    { return new Token(sym.IMPRIMIR, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
+"leer"        { return new Token(sym.LEER, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 "entero"      { return new Token(sym.TIPO_ENTERO, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 "decimal"     { return new Token(sym.TIPO_DECIMAL, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 "booleano"    { return new Token(sym.TIPO_BOOLEANO, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
@@ -132,6 +133,8 @@ ComentarioLinea = "//".*
 "}"           { return new Token(sym.LLAVE_DER, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 ";"           { return new Token(sym.PUNTO_COMA, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 ","           { return new Token(sym.COMA, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
+"["           { return new Token(sym.CORCHETE_IZQ, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
+"]"           { return new Token(sym.CORCHETE_DER, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 "*/"          { errorLexico("Se encontró '*/' sin un '/*' que lo abra"); }
 
 /* --- LITERALES E IDENTIFICADORES --- */

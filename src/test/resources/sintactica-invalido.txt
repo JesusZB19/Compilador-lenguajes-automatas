@@ -22,3 +22,36 @@ funcion vacio principal() {
     retornar 1 + ;               // falta el operando
     mientras (1 < 2)             // falta el bloque del ciclo
 }
+
+funcion cadena sin_punto_coma() {
+    retornar "texto"             // falta ';' tras el literal de cadena
+}
+
+funcion vacio sentencias_mal() {
+    entero a = 1;
+    a++                          // falta ';' tras el incremento
+    ++a;                         // el prefijo no está permitido
+    saludo(1, 2)                 // falta ';' tras la llamada
+}
+
+funcion vacio constante_sin_valor() {
+    constante entero TOPE;       // la constante exige inicialización
+}
+
+funcion vacio ciclos_mal() {
+    para (entero i = 0; i < 10) {}   // falta la actualización y su ';'
+    hacer imprimir(1); mientras (verdadero);  // falta el bloque entre llaves
+    mientras (verdadero) { romper }  // falta ';' tras romper
+}
+
+funcion vacio primero() {}
+
+entero global_tarde;                 // global después de una función
+
+funcion vacio arreglos_mal() {
+    entero sin_tamano[];             // falta el tamaño del arreglo
+    entero tamano_no_literal[1 + 2]; // el tamaño debe ser literal entero
+    sin_tamano[0];                   // un acceso suelto no es sentencia
+    leer(sin_tamano[0]);             // leer solo acepta un identificador
+    leer(a)
+}

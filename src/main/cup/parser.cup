@@ -67,7 +67,7 @@ parser code {:
  * ------------------------------------------------------------- */
 
 // Palabras reservadas
-terminal FUNCION, RETORNAR, SI, SINO, MIENTRAS, IMPRIMIR;
+terminal FUNCION, RETORNAR, SI, SINO, MIENTRAS, IMPRIMIR, LEER;
 terminal PARA, HACER, ROMPER, CONTINUAR, CONSTANTE;
 terminal TIPO_ENTERO, TIPO_DECIMAL, TIPO_BOOLEANO, TIPO_CADENA, TIPO_VACIO;
 terminal LITERAL_VERDADERO, LITERAL_FALSO;
@@ -79,6 +79,7 @@ terminal MAS, MENOS, MULTIPLICACION, DIVISION, MODULO;
 terminal INCREMENTO, DECREMENTO;
 terminal ASIGNACION;
 terminal PAR_IZQ, PAR_DER, LLAVE_IZQ, LLAVE_DER, PUNTO_COMA, COMA;
+terminal CORCHETE_IZQ, CORCHETE_DER;
 
 // Literales e Identificadores (con tipo de dato asociado para el Parser)
 terminal Integer LITERAL_ENTERO;
@@ -89,9 +90,11 @@ terminal String IDENTIFICADOR;
 /* -------------------------------------------------------------
  * DECLARACIÓN DE NO TERMINALES
  * ------------------------------------------------------------- */
-non terminal inicio, lista_funciones, funcion, tipo, tipo_dato;
+non terminal inicio, lista_globales, lista_funciones, funcion, tipo, tipo_dato;
 non terminal bloque, lista_sentencias, sentencia, retorno, declaracion, asignacion;
-non terminal impresion, condicional, ciclo;
+non terminal impresion, lectura, condicional, ciclo, llamada_sentencia, incremento;
+non terminal para_inicio, para_actualizacion;
+non terminal acceso_arreglo, declaracion_arreglo;
 non terminal parametros_opt, parametros, parametro;
 non terminal argumentos_opt, argumentos;
 non terminal expresion, expresion_o, expresion_y, comparacion, aritmetica, termino, factor, primario;
@@ -107,7 +110,12 @@ non terminal expresion, expresion_o, expresion_y, comparacion, aritmetica, termi
  * ------------------------------------------------------------- */
 start with inicio;
 
-inicio ::= lista_funciones ;
+/* Las declaraciones globales, si las hay, van antes de las funciones. */
+inicio ::= lista_globales lista_funciones ;
+
+lista_globales ::= /* vacío */
+                 | lista_globales declaracion
+                 ;
 
 lista_funciones ::= funcion
                   | lista_funciones funcion
@@ -126,8 +134,7 @@ parametros ::= parametro
 parametro ::= tipo_dato IDENTIFICADOR
             ;
 
-tipo ::= TIPO_ENTERO
-       | TIPO_DECIMAL
+tipo ::= tipo_dato
        | TIPO_VACIO
        ;
 
@@ -154,25 +161,54 @@ sentencia ::= retorno
             | declaracion
             | asignacion
             | impresion
+            | lectura
+            | llamada_sentencia
+            | incremento
+            | ROMPER PUNTO_COMA
+            | CONTINUAR PUNTO_COMA
             | condicional
             | ciclo
             | bloque
+            ;
+
+/* Llamada usada como sentencia: permite invocar funciones sin retorno. */
+llamada_sentencia ::= IDENTIFICADOR PAR_IZQ argumentos_opt PAR_DER PUNTO_COMA ;
+
+/* Solo se admite la forma postfija como sentencia; la forma prefija queda
+ * fuera del alcance actual. */
+incremento ::= IDENTIFICADOR INCREMENTO PUNTO_COMA
+            | IDENTIFICADOR DECREMENTO PUNTO_COMA
             ;
 
 retorno ::= RETORNAR PUNTO_COMA
           | RETORNAR expresion PUNTO_COMA
           ;
 
-/* Declaración con inicialización opcional: entero a;  decimal b = 1.5; */
+/* Declaración con inicialización opcional: entero a;  decimal b = 1.5;
+ * La declaración constante exige valor: constante entero TOPE = 10; */
 declaracion ::= tipo_dato IDENTIFICADOR PUNTO_COMA
               | tipo_dato IDENTIFICADOR ASIGNACION expresion PUNTO_COMA
+              | CONSTANTE tipo_dato IDENTIFICADOR ASIGNACION expresion PUNTO_COMA
+              | declaracion_arreglo
               ;
 
-/* Asignación a una variable ya declarada (la existencia es semántica). */
-asignacion ::= IDENTIFICADOR ASIGNACION expresion PUNTO_COMA ;
+/* Arreglo con tamaño literal: entero numeros[10]; */
+declaracion_arreglo ::= tipo_dato IDENTIFICADOR CORCHETE_IZQ LITERAL_ENTERO CORCHETE_DER PUNTO_COMA ;
+
+/* Acceso a un elemento, compartido por lectura y asignación para no
+ * introducir un conflicto reduce/reduce. */
+acceso_arreglo ::= IDENTIFICADOR CORCHETE_IZQ expresion CORCHETE_DER ;
+
+/* Asignación a una variable o a un elemento (la existencia es semántica). */
+asignacion ::= IDENTIFICADOR ASIGNACION expresion PUNTO_COMA
+             | acceso_arreglo ASIGNACION expresion PUNTO_COMA
+             ;
 
 /* Impresión por consola: imprimir(expresion); */
 impresion ::= IMPRIMIR PAR_IZQ expresion PAR_DER PUNTO_COMA ;
+
+/* Lectura por consola: leer(identificador); */
+lectura ::= LEER PAR_IZQ IDENTIFICADOR PAR_DER PUNTO_COMA ;
 
 /* Condicional con cuerpo obligatorio entre llaves. La última producción
  * permite encadenar "sino si" sin ambigüedad. */
@@ -181,8 +217,24 @@ condicional ::= SI PAR_IZQ expresion PAR_DER bloque
               | SI PAR_IZQ expresion PAR_DER bloque SINO condicional
               ;
 
-/* Ciclo mientras con cuerpo obligatorio entre llaves. */
-ciclo ::= MIENTRAS PAR_IZQ expresion PAR_DER bloque ;
+/* Ciclos: mientras, para y hacer-mientras. El cuerpo va siempre entre
+ * llaves y la condición del para es obligatoria. */
+ciclo ::= MIENTRAS PAR_IZQ expresion PAR_DER bloque
+        | PARA PAR_IZQ para_inicio PUNTO_COMA expresion PUNTO_COMA
+                   para_actualizacion PAR_DER bloque
+        | HACER bloque MIENTRAS PAR_IZQ expresion PAR_DER PUNTO_COMA
+        ;
+
+para_inicio ::= /* vacío */
+              | tipo_dato IDENTIFICADOR ASIGNACION expresion
+              | IDENTIFICADOR ASIGNACION expresion
+              ;
+
+para_actualizacion ::= /* vacío */
+                     | IDENTIFICADOR INCREMENTO
+                     | IDENTIFICADOR DECREMENTO
+                     | IDENTIFICADOR ASIGNACION expresion
+                     ;
 
 /* -------------------------------------------------------------
  * EXPRESIONES
@@ -227,10 +279,12 @@ factor ::= primario
 
 primario ::= LITERAL_ENTERO
            | LITERAL_DECIMAL
+           | LITERAL_CADENA
            | LITERAL_VERDADERO
            | LITERAL_FALSO
            | IDENTIFICADOR
            | IDENTIFICADOR PAR_IZQ argumentos_opt PAR_DER
+           | acceso_arreglo
            | PAR_IZQ expresion PAR_DER
            ;
 

@@ -1,8 +1,6 @@
-// Prueba léxica: contiene los 45 tokens válidos declarados en lexer.flex.
-// Debe analizarse con 0 errores léxicos al ejecutarse con --tabla.
-/* Nota: varios tokens (si, mientras, booleano, etc.) aún no tienen regla en
-   parser.cup, por lo que el análisis sintáctico rechazará el archivo tras
-   imprimir la tabla completa de tokens. */
+// Prueba léxica: contiene los 48 tokens válidos declarados en lexer.flex.
+// Con --tabla imprime los 48 identificadores y termina con código 0, porque
+// todas las construcciones del archivo tienen ya regla en la gramática.
 
 funcion vacio probar_tokens(entero a, decimal b, booleano c, cadena d) {
     constante entero TOPE = 42;
@@ -10,6 +8,11 @@ funcion vacio probar_tokens(entero a, decimal b, booleano c, cadena d) {
     booleano ok = verdadero;
     booleano no_ok = !falso;
     cadena texto = "Hola \"mundo\"";
+
+    entero arreglo[3];
+    leer(a);
+    arreglo[0] = 7;
+    imprimir(arreglo[0]);
 
     entero suma = a + 1 - 2 * 3 / 4 % 5;
     suma++;
