@@ -71,6 +71,35 @@ funcion vacio control_flujo() {
     }
 
     mientras (verdadero) {}
+
+    {
+        entero temporal = 4;
+        {
+            imprimir(temporal);
+        }
+    }
+}
+
+funcion entero sumar(entero a, entero b) {
+    retornar a + b;
+}
+
+funcion entero sin_parametros() {
+    retornar 0;
+}
+
+funcion decimal ponderado(entero a, decimal b, booleano c, cadena d) {
+    retornar a + b;
+}
+
+funcion vacio usar_parametros() {
+    entero x = sumar(1, 2);
+    cadena mensaje;
+    imprimir(x);
+    imprimir(sumar(x, 3));
+    imprimir(sumar(sumar(1, 2), 4));
+    imprimir(sin_parametros());
+    imprimir(ponderado(1, 2.5, verdadero, mensaje));
 }
 
 funcion decimal mitad() {

@@ -1,6 +1,7 @@
 package com.proyecto.compilador;
 
 import java_cup.runtime.*;
+import java.util.function.Consumer;
 
 %%
 
@@ -18,6 +19,19 @@ import java_cup.runtime.*;
     /* Cuenta caracteres inválidos para que la aplicación pueda marcar el
        análisis como fallido, aunque el lexer continúe recuperándose. */
     private int erroresLexicos = 0;
+
+    /* Destino de los mensajes de error. Por defecto se mantiene el
+       comportamiento de la línea de comandos; la GUI lo sustituye. */
+    private Consumer<String> reportadorErrores = System.err::println;
+
+    /**
+     * Cambia el destino de los mensajes de error léxico.
+     *
+     * @param reportador destino de cada mensaje; no debe ser {@code null}.
+     */
+    public void setReportadorErrores(Consumer<String> reportador) {
+        this.reportadorErrores = reportador;
+    }
 
     /* Posición donde empezó el comentario de bloque actual. */
     private int comentarioLinea = 0;
@@ -39,9 +53,18 @@ import java_cup.runtime.*;
      * @param descripcion texto que explica el problema.
      */
     private void errorLexico(String descripcion) {
-        erroresLexicos++;
-        System.err.println("Error léxico: " + descripcion
+        informarError("Error léxico: " + descripcion
                 + " en línea " + (yyline + 1) + ", columna " + (yycolumn + 1));
+    }
+
+    /**
+     * Contabiliza e informa un error con un mensaje ya formado.
+     *
+     * @param mensaje texto completo del error.
+     */
+    private void informarError(String mensaje) {
+        erroresLexicos++;
+        reportadorErrores.accept(mensaje);
     }
 %}
 
@@ -131,8 +154,7 @@ ComentarioLinea = "//".*
 <COMENTARIO_BLOQUE> {
     "*/"      { yybegin(YYINITIAL); }
     [^]       { /* Ignorar todo carácter del comentario, incluidos saltos. */ }
-    <<EOF>>   { erroresLexicos++;
-                System.err.println("Error léxico: Comentario de bloque sin cerrar (inicia en línea "
+    <<EOF>>   { informarError("Error léxico: Comentario de bloque sin cerrar (inicia en línea "
                         + comentarioLinea + ", columna " + comentarioColumna + ")");
                 yybegin(YYINITIAL);
                 return new Symbol(sym.EOF); }

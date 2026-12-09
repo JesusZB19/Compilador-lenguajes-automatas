@@ -54,6 +54,37 @@ También puedes ejecutarlo con Maven:
 mvn compile exec:java -Dexec.args="src/test/resources/sintactico-valido.txt --tabla"
 ```
 
+## Interfaz gráfica
+
+El mismo JAR abre una ventana con `--gui`:
+
+```bash
+java -jar target/compilador-1.0.jar --gui
+```
+
+En algunos entornos Linux con un gestor de ventanas que no hace
+*reparenting* (por ejemplo, administradores de mosaicos o XWayland), Swing no
+renderiza los componentes. Si la ventana aparece en blanco, define esta
+variable antes de arrancar la JVM:
+
+```bash
+export _JAVA_AWT_WM_NONREPARENTING=1
+java -jar target/compilador-1.0.jar --gui
+```
+
+También puedes poner el comando en una sola línea, sin guardar ningún script:
+
+```bash
+_JAVA_AWT_WM_NONREPARENTING=1 java -jar target/compilador-1.0.jar --gui
+```
+
+La ventana tiene dos paneles: escribes el código en el de la izquierda, con los
+números de línea en el margen, y el resultado de la prueba aparece en el de la
+derecha. El botón **Probar** ejecuta
+el análisis léxico y el sintáctico sobre ese texto; la casilla **Mostrar tabla
+de tokens** añade la tabla al resultado. Cada prueba reemplaza el contenido del
+panel derecho y muestra los mismos mensajes y códigos que la línea de comandos.
+
 ## Alcance actual de la sintaxis
 
 La gramática acepta una o más funciones. El cuerpo de cada función es un bloque
@@ -68,8 +99,13 @@ funcion vacio principal() {
     imprimir(a);
 }
 
-funcion entero suma() {
-    retornar 1 + 2 * 3;
+funcion entero suma(entero a, entero b) {
+    retornar a + b;
+}
+
+funcion vacio principal() {
+    entero x = suma(1, 2);
+    imprimir(x);
 }
 
 funcion vacio control() {
@@ -90,15 +126,18 @@ funcion vacio control() {
 En las expresiones se admite aritmética (`+`, `-`, `*`, `/`, `%`), comparaciones
 (`==`, `!=`, `<`, `<=`, `>`, `>=`), operadores lógicos (`&&`, `||`, `!`),
 literales booleanos (`verdadero`, `falso`) y paréntesis, con la precedencia
-habitual de Java. Las comparaciones no se encadenan.
+habitual de Java. Las comparaciones no se encadenan. Las funciones pueden tener
+parámetros (`entero`, `decimal`, `booleano`, `cadena`) y se pueden llamar dentro
+de una expresión, incluso con llamadas anidadas.
 
 Las variables se declaran con `entero`, `decimal`, `booleano` o `cadena`;
 `vacio` solo se usa como tipo de retorno de una función. En `si` y `mientras` la
 condición va entre paréntesis y el cuerpo **siempre** entre llaves; se admite
-`sino` y `sino si` encadenado. Los literales de texto todavía no se pueden usar
-dentro de una expresión, aunque el lexer sí los reconoce. Los parámetros,
-`constante`, `para`, `hacer` y los incrementos (`++`, `--`) todavía no están
-implementados; un archivo que los use se reporta como error de sintaxis.
+`sino` y `sino si` encadenado. También se permiten bloques anidados como
+sentencia. Los literales de texto todavía no se pueden usar dentro de una
+expresión, aunque el lexer sí los reconoce. `constante`, `para`, `hacer` y los
+incrementos (`++`, `--`) todavía no están implementados; un archivo que los use
+se reporta como error de sintaxis.
 
 ## Archivos de prueba
 

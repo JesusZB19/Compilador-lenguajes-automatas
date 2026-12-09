@@ -15,7 +15,6 @@ cp.txt
 downloaded-lib/
 
 # Interfaz de prueba independiente del build
-gui/
 
 # Instrucciones locales
 AGENTS.md
@@ -40,3 +39,5 @@ Thumbs.db
 
 # otros
 prueba.txt
+doc/
+downloaded-doc/

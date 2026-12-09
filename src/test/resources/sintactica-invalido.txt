@@ -1,18 +1,24 @@
 // Prueba sintáctica inválida representativa.
 // Sin errores léxicos; el parser se detiene en el primer error sintáctico
-// (línea 6: el cuerpo del 'si' debe ir entre llaves).
+// (línea 5: parámetro sin nombre).
 
-funcion vacio malo() {
-    si (1 < 2) imprimir(1);
+funcion entero malo(entero) {
+    retornar 1;
 }
 
-funcion entero malo2() {
-    retornar 1 <= 2 <= 3;    // comparaciones no se encadenan
+funcion vacio malo2() {
+    entero x = sumar(1, );       // argumento incompleto
+    imprimir(x(;                 // paréntesis sin cerrar
+    si (1 < 2) imprimir(1);      // falta el bloque entre llaves
+}
+
+funcion entero malo3() {
+    retornar 1 <= 2 <= 3;        // comparaciones no se encadenan
 }
 
 funcion vacio principal() {
-    vacio x;                 // 'vacio' no es tipo de variable
-    imprimir(1)              // falta ';'
-    retornar 1 + ;           // falta el operando
-    mientras (1 < 2)         // falta el bloque del ciclo
+    vacio x;                     // 'vacio' no es tipo de variable
+    imprimir(1)                  // falta ';'
+    retornar 1 + ;               // falta el operando
+    mientras (1 < 2)             // falta el bloque del ciclo
 }

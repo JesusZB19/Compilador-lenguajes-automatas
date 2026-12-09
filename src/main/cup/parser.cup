@@ -1,6 +1,7 @@
 package com.proyecto.compilador;
 
 import java_cup.runtime.*;
+import java.util.function.Consumer;
 
 /* -------------------------------------------------------------
  * CÓDIGO DEL PARSER
@@ -8,6 +9,19 @@ import java_cup.runtime.*;
  * ------------------------------------------------------------- */
 parser code {:
     private int erroresSintacticos = 0;
+
+    /* Destino de los mensajes de error. Por defecto se mantiene el
+       comportamiento de la línea de comandos; la GUI lo sustituye. */
+    private Consumer<String> reportadorErrores = System.err::println;
+
+    /**
+     * Cambia el destino de los mensajes de error sintáctico.
+     *
+     * @param reportador destino de cada mensaje; no debe ser {@code null}.
+     */
+    public void setReportadorErrores(Consumer<String> reportador) {
+        this.reportadorErrores = reportador;
+    }
 
     /**
      * Devuelve la cantidad de errores sintácticos detectados.
@@ -28,10 +42,10 @@ parser code {:
         erroresSintacticos++;
         if (actual instanceof Token) {
             Token token = (Token) actual;
-            System.err.println("Error sintáctico cerca de '" + token.value
+            reportadorErrores.accept("Error sintáctico cerca de '" + token.value
                     + "' en línea " + token.linea + ", columna " + token.columna);
         } else {
-            System.err.println("Error sintáctico al final del archivo");
+            reportadorErrores.accept("Error sintáctico al final del archivo");
         }
     }
 
@@ -78,16 +92,18 @@ terminal String IDENTIFICADOR;
 non terminal inicio, lista_funciones, funcion, tipo, tipo_dato;
 non terminal bloque, lista_sentencias, sentencia, retorno, declaracion, asignacion;
 non terminal impresion, condicional, ciclo;
+non terminal parametros_opt, parametros, parametro;
+non terminal argumentos_opt, argumentos;
 non terminal expresion, expresion_o, expresion_y, comparacion, aritmetica, termino, factor, primario;
 
 /* -------------------------------------------------------------
- * GRAMÁTICA INICIAL
- * Acepta una o más funciones con un bloque de sentencias. Por
- * ahora las sentencias son retorno, declaración, asignación e
- * impresión:
+ * GRAMÁTICA
+ * Acepta una o más funciones con un bloque de sentencias. Se admiten
+ * parámetros y llamadas a función, junto con retorno, declaración,
+ * asignación, impresión, condicionales, ciclos y bloques anidados:
  *   funcion vacio principal() {}
- *   funcion entero sumar() { entero a = 1; a = a + 2; imprimir(a); retornar a; }
- * Las demás sentencias se agregarán en pasos posteriores.
+ *   funcion entero sumar(entero a, entero b) { retornar a + b; }
+ *   imprimir(sumar(1, 2));
  * ------------------------------------------------------------- */
 start with inicio;
 
@@ -97,7 +113,18 @@ lista_funciones ::= funcion
                   | lista_funciones funcion
                   ;
 
-funcion ::= FUNCION tipo IDENTIFICADOR PAR_IZQ PAR_DER bloque ;
+funcion ::= FUNCION tipo IDENTIFICADOR PAR_IZQ parametros_opt PAR_DER bloque ;
+
+parametros_opt ::= /* vacío */
+                 | parametros
+                 ;
+
+parametros ::= parametro
+             | parametros COMA parametro
+             ;
+
+parametro ::= tipo_dato IDENTIFICADOR
+            ;
 
 tipo ::= TIPO_ENTERO
        | TIPO_DECIMAL
@@ -115,7 +142,7 @@ tipo_dato ::= TIPO_ENTERO
  * BLOQUE Y SENTENCIAS
  * lista_sentencias puede ser vacía, por eso un bloque vacío {} es
  * válido. Se admiten retorno, declaración, asignación, impresión,
- * condicionales y ciclos.
+ * condicionales, ciclos y bloques anidados.
  * ------------------------------------------------------------- */
 bloque ::= LLAVE_IZQ lista_sentencias LLAVE_DER ;
 
@@ -129,6 +156,7 @@ sentencia ::= retorno
             | impresion
             | condicional
             | ciclo
+            | bloque
             ;
 
 retorno ::= RETORNAR PUNTO_COMA
@@ -202,5 +230,14 @@ primario ::= LITERAL_ENTERO
            | LITERAL_VERDADERO
            | LITERAL_FALSO
            | IDENTIFICADOR
+           | IDENTIFICADOR PAR_IZQ argumentos_opt PAR_DER
            | PAR_IZQ expresion PAR_DER
            ;
+
+argumentos_opt ::= /* vacío */
+                 | argumentos
+                 ;
+
+argumentos ::= expresion
+             | argumentos COMA expresion
+             ;
