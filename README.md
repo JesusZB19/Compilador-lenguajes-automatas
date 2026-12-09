@@ -145,9 +145,12 @@ en forma postfija y como sentencia (`a++;`).
 En `si`, `mientras` y `para` la condición va entre paréntesis y el cuerpo
 **siempre** entre llaves; se admite `sino` y `sino si` encadenado, `hacer {
 ... } mientras (...);`, `romper;` y `continuar;`. También se permiten bloques
-anidados. No hay análisis semántico: no se comprueba que las variables existan,
-que los tipos coincidan, la aridad de las llamadas, los límites de los arreglos
-ni que `romper`/`continuar` estén dentro de un ciclo.
+anidados. Los comentarios son solo de línea (`// ...`); no hay comentarios de
+bloque, así que `/*` y `*/` se leen como los operadores `/` y `*`.
+
+No hay análisis semántico: no se comprueba que las variables existan, que los
+tipos coincidan, la aridad de las llamadas, los límites de los arreglos ni que
+`romper`/`continuar` estén dentro de un ciclo.
 
 ## Archivos de prueba
 
@@ -159,7 +162,7 @@ En `src/test/resources/` hay cinco casos listos para ejecutar:
 | `sintactica-invalido.txt` | errores de sintaxis representativos | `3` |
 | `tokens-validos.txt` | los 48 tokens válidos del léxico; con `--tabla` imprime la tabla completa y el archivo es sintácticamente válido | `0` |
 | `lexico-invalido.txt` | caracteres no reconocidos (`@`, `#`, `?`, `&`) | `3` |
-| `tokens-invalidos.txt` | lexemas mal formados que antes se partían en tokens válidos (`1a`, `0x1F`, `1.5e3`, `===`, `!==`, escape inválido, `*/` suelto, comentario sin cerrar) | `3` |
+| `tokens-invalidos.txt` | lexemas mal formados que antes se partían en tokens válidos (`1a`, `0x1F`, `1.5e3`, `===`, `!==`, escape inválido) | `3` |
 
 ## Probar errores de sintaxis
 

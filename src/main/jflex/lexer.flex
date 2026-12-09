@@ -13,7 +13,6 @@ import java.util.function.Consumer;
 %line                     /* Rastreo de número de línea */
 %column                   /* Rastreo de número de columna */
 %char                     /* Rastreo de offset de carácter */
-%xstate COMENTARIO_BLOQUE
 
 %{
     /* Cuenta caracteres inválidos para que la aplicación pueda marcar el
@@ -32,10 +31,6 @@ import java.util.function.Consumer;
     public void setReportadorErrores(Consumer<String> reportador) {
         this.reportadorErrores = reportador;
     }
-
-    /* Posición donde empezó el comentario de bloque actual. */
-    private int comentarioLinea = 0;
-    private int comentarioColumna = 0;
 
     /**
      * Devuelve cuántos caracteres inválidos reconoció el lexer desde que fue
@@ -135,7 +130,6 @@ ComentarioLinea = "//".*
 ","           { return new Token(sym.COMA, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 "["           { return new Token(sym.CORCHETE_IZQ, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 "]"           { return new Token(sym.CORCHETE_DER, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
-"*/"          { errorLexico("Se encontró '*/' sin un '/*' que lo abra"); }
 
 /* --- LITERALES E IDENTIFICADORES --- */
 {MalEntero}     { errorLexico("Número o identificador mal formado '" + yytext() + "'"); }
@@ -146,23 +140,9 @@ ComentarioLinea = "//".*
 {Cadena}        { return new Token(sym.LITERAL_CADENA, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 {Identificador} { return new Token(sym.IDENTIFICADOR, (int) yychar, (int) (yychar + yylength() - 1), yytext(), yyline + 1, yycolumn + 1); }
 
-/* --- IGNORAR ESPACIOS Y COMENTARIOS --- */
+/* --- IGNORAR ESPACIOS Y COMENTARIOS DE LÍNEA --- */
 {Espacio}           { /* Ignorar */ }
 {ComentarioLinea}   { /* Ignorar */ }
-"/*"                { comentarioLinea = yyline + 1;
-                      comentarioColumna = yycolumn + 1;
-                      yybegin(COMENTARIO_BLOQUE); }
-
-/* --- COMENTARIO DE BLOQUE (ESTADO EXCLUSIVO) --- */
-<COMENTARIO_BLOQUE> {
-    "*/"      { yybegin(YYINITIAL); }
-    [^]       { /* Ignorar todo carácter del comentario, incluidos saltos. */ }
-    <<EOF>>   { informarError("Error léxico: Comentario de bloque sin cerrar (inicia en línea "
-                        + comentarioLinea + ", columna " + comentarioColumna + ")");
-                yybegin(YYINITIAL);
-                return new Symbol(sym.EOF); }
-}
-
 /* --- MANEJO DE ERRORES LÉXICOS --- */
 .             {
                 /* Se descarta el carácter y se continúa para detectar posibles

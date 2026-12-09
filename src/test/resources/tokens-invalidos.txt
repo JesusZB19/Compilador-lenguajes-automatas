@@ -1,7 +1,6 @@
 // Lexemas representativos que NO deben aceptarse como tokens válidos.
 // Antes se partían en varios tokens válidos y el error aparecía tarde, en
 // sintaxis. Ahora cada caso se reporta en la etapa léxica.
-// El comentario sin cerrar del final se detecta al llegar al fin del archivo.
 
 funcion vacio principal() {
     1a              // número seguido de letra
@@ -10,6 +9,4 @@ funcion vacio principal() {
     ===             // operador con un '=' de más
     !==             // operador con un '=' de más
     "a\q"           // escape no admitido dentro de una cadena
-    */              // cierre de comentario sin apertura
-    /* este comentario no se cierra
 }

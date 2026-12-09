@@ -9,7 +9,7 @@ decimal factor = 2.5;
 cadena etiqueta = "global";
 decimal tabla[3];
 
-/* Bloque principal con variables, asignaciones, impresión y retorno vacío. */
+// Bloque principal con variables, asignaciones, impresión y retorno vacío.
 funcion vacio principal() {
     constante entero TOPE = 10;
     entero a = TOPE;
