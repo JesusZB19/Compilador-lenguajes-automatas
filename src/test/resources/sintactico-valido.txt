@@ -1,8 +1,3 @@
-// Prueba sintáctica válida representativa de todo el estado actual.
-// Cubre: múltiples funciones, tipos de retorno, bloque vacío, declaraciones,
-// asignaciones, impresiones, retornos, expresiones completas y control de
-// flujo: si, si/sino, "sino si", while y condicionales anidados.
-
 // Declaraciones globales: van antes de la primera función.
 constante entero LIMITE = 100;
 decimal factor = 2.5;

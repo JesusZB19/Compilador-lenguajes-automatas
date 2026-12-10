@@ -143,6 +143,7 @@ ComentarioLinea = "//".*
 /* --- IGNORAR ESPACIOS Y COMENTARIOS DE LÍNEA --- */
 {Espacio}           { /* Ignorar */ }
 {ComentarioLinea}   { /* Ignorar */ }
+
 /* --- MANEJO DE ERRORES LÉXICOS --- */
 .             {
                 /* Se descarta el carácter y se continúa para detectar posibles

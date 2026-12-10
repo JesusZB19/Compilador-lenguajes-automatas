@@ -5,7 +5,7 @@ import java.util.function.Consumer;
 
 /* -------------------------------------------------------------
  * CÓDIGO DEL PARSER
- * Cuenta los errores sintácticos y los informa en español.
+ * Cuenta los errores sintácticos y los informa.
  * ------------------------------------------------------------- */
 parser code {:
     private int erroresSintacticos = 0;
@@ -13,7 +13,6 @@ parser code {:
     /* Destino de los mensajes de error. Por defecto se mantiene el
        comportamiento de la línea de comandos; la GUI lo sustituye. */
     private Consumer<String> reportadorErrores = System.err::println;
-
     /**
      * Cambia el destino de los mensajes de error sintáctico.
      *
@@ -50,7 +49,7 @@ parser code {:
     }
 
     /**
-     * Evita el mensaje fatal en inglés: {@link #syntax_error(Symbol)} ya
+     * Evita el mensaje en inglés: {@link #syntax_error(Symbol)} ya
      * informó y contó el error, y el parser termina el análisis.
      *
      * @param actual token donde el parser no pudo recuperarse.
@@ -81,7 +80,7 @@ terminal ASIGNACION;
 terminal PAR_IZQ, PAR_DER, LLAVE_IZQ, LLAVE_DER, PUNTO_COMA, COMA;
 terminal CORCHETE_IZQ, CORCHETE_DER;
 
-// Literales e Identificadores (con tipo de dato asociado para el Parser)
+// Literales e Identificadores
 terminal Integer LITERAL_ENTERO;
 terminal Double LITERAL_DECIMAL;
 terminal String LITERAL_CADENA;
@@ -104,9 +103,6 @@ non terminal expresion, expresion_o, expresion_y, comparacion, aritmetica, termi
  * Acepta una o más funciones con un bloque de sentencias. Se admiten
  * parámetros y llamadas a función, junto con retorno, declaración,
  * asignación, impresión, condicionales, ciclos y bloques anidados:
- *   funcion vacio principal() {}
- *   funcion entero sumar(entero a, entero b) { retornar a + b; }
- *   imprimir(sumar(1, 2));
  * ------------------------------------------------------------- */
 start with inicio;
 
@@ -174,8 +170,7 @@ sentencia ::= retorno
 /* Llamada usada como sentencia: permite invocar funciones sin retorno. */
 llamada_sentencia ::= IDENTIFICADOR PAR_IZQ argumentos_opt PAR_DER PUNTO_COMA ;
 
-/* Solo se admite la forma postfija como sentencia; la forma prefija queda
- * fuera del alcance actual. */
+/* Solo se admite la forma postfija como sentencia;*/
 incremento ::= IDENTIFICADOR INCREMENTO PUNTO_COMA
             | IDENTIFICADOR DECREMENTO PUNTO_COMA
             ;
@@ -195,11 +190,10 @@ declaracion ::= tipo_dato IDENTIFICADOR PUNTO_COMA
 /* Arreglo con tamaño literal: entero numeros[10]; */
 declaracion_arreglo ::= tipo_dato IDENTIFICADOR CORCHETE_IZQ LITERAL_ENTERO CORCHETE_DER PUNTO_COMA ;
 
-/* Acceso a un elemento, compartido por lectura y asignación para no
- * introducir un conflicto reduce/reduce. */
+/* Acceso a un elemento del arreglo */
 acceso_arreglo ::= IDENTIFICADOR CORCHETE_IZQ expresion CORCHETE_DER ;
 
-/* Asignación a una variable o a un elemento (la existencia es semántica). */
+/* Asignación a una variable o a un elemento */
 asignacion ::= IDENTIFICADOR ASIGNACION expresion PUNTO_COMA
              | acceso_arreglo ASIGNACION expresion PUNTO_COMA
              ;
@@ -238,7 +232,7 @@ para_actualizacion ::= /* vacío */
 
 /* -------------------------------------------------------------
  * EXPRESIONES
- * Precedencia de Java: * / % antes que + y -; después las
+ * Precedencia como en Java: * / % antes que + y -; después las
  * comparaciones, luego && y por último ||. Las comparaciones no se
  * encadenan y solo se admite un operador unario (- o !) a la vez.
  * ------------------------------------------------------------- */
